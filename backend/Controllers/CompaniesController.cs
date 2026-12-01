@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using StajFlow.Api.DTOs;
 using StajFlow.Api.DTOs.Auth;
 using StajFlow.Api.Services;
@@ -15,8 +16,24 @@ namespace StajFlow.Api.Controllers;
 [RequireHttps]
 [Authorize(Roles = UserRoles.Company)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class CompaniesController(IProfileService service, IAuthenticationService authenticationService, ICompanyLogoService logoService) : ControllerBase
+public class CompaniesController(IProfileService service, IAuthenticationService authenticationService, ICompanyLogoService logoService,
+    CompanyDirectoryService directory) : ControllerBase
 {
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<PublicCompanyDto>>> List(
+        [FromQuery, StringLength(200)] string? q,
+        [FromQuery, Range(1, int.MaxValue)] int page = 1, CancellationToken cancellationToken = default) =>
+        Ok(await directory.ListAsync(q, page, cancellationToken));
+
+    [AllowAnonymous]
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<PublicCompanyDto>> Get(int id, CancellationToken cancellationToken)
+    {
+        var company = await directory.GetAsync(id, cancellationToken);
+        return company is null ? NotFound() : Ok(company);
+    }
+
     [HttpPut("me/logo")]
     [RequestSizeLimit(CompanyLogoService.MaxFileSize + 65536)]
     [RequestFormLimits(MultipartBodyLengthLimit = CompanyLogoService.MaxFileSize + 65536)]

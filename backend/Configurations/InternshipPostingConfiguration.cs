@@ -21,6 +21,7 @@ public class InternshipPostingConfiguration : IEntityTypeConfiguration<Internshi
         builder.Property(record => record.Location).HasMaxLength(250);
         builder.Property(record => record.Status).HasColumnName("Status").HasConversion<string>().HasMaxLength(20);
         builder.Property(record => record.WorkArrangement).HasConversion<string>().HasMaxLength(20);
+        builder.Property(record => record.IsPaid).HasDefaultValue(false);
         builder.Property(record => record.CreatedAt).HasDefaultValueSql("SYSDATETIMEOFFSET()");
         builder.Property(record => record.RowVersion).IsRowVersion();
         builder.HasIndex(record => new { record.Status, record.ApplicationDeadline });

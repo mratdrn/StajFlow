@@ -15,6 +15,7 @@ export default function CompanyPostingForm({ posting, onSaved, reload }) {
   const [fields, setFields] = useState({
     title: posting?.title || '', shortDescription: posting?.shortDescription || '', description: posting?.description || '', location: posting?.location || '',
     workArrangement: posting?.workArrangement || 'OnSite', status: posting?.status === 'Closed' ? 'Draft' : posting?.status || 'Published',
+    isPaid: posting?.isPaid === true ? 'true' : 'false',
     applicationDeadline: toLocalDateTime(posting?.applicationDeadline),
     startDate: posting?.startDate || '', endDate: posting?.endDate || '',
   });
@@ -33,6 +34,10 @@ export default function CompanyPostingForm({ posting, onSaved, reload }) {
     setError('');
     setErrors({});
     setHasConflict(false);
+    if (!['true', 'false'].includes(fields.isPaid)) {
+      setErrors({ isPaid: ['Geçerli bir ücret durumu seçin.'] });
+      return;
+    }
     if (fields.startDate && fields.endDate && fields.endDate < fields.startDate) {
       setErrors({ endDate: ['Bitiş tarihi başlangıç tarihinden önce olamaz.'] });
       return;
@@ -46,6 +51,7 @@ export default function CompanyPostingForm({ posting, onSaved, reload }) {
       const body = {
         ...fields, title: fields.title.trim(), shortDescription: fields.shortDescription.trim(), description: fields.description.trim(),
         location: fields.location.trim() || null,
+        isPaid: fields.isPaid === 'true',
         applicationDeadline: fields.applicationDeadline ? new Date(fields.applicationDeadline).toISOString() : null,
         startDate: fields.startDate || null, endDate: fields.endDate || null,
         ...(posting ? { rowVersion: posting.rowVersion } : {}),
@@ -80,6 +86,13 @@ export default function CompanyPostingForm({ posting, onSaved, reload }) {
             <option value="OnSite">İş yerinde</option><option value="Hybrid">Hibrit</option><option value="Remote">Uzaktan</option>
           </select>
           {(errors.WorkArrangement || errors.workArrangement || []).map((message) => <p className="field-errors" key={message}>{message}</p>)}
+        </div>
+        <div className="form-field"><label htmlFor="posting-is-paid">Stajyer ücret durumu</label>
+          <select id="posting-is-paid" name="isPaid" required value={fields.isPaid} onChange={handleChange}
+            aria-invalid={Boolean(errors.IsPaid?.length || errors.isPaid?.length)}>
+            <option value="false">Belirtilmedi</option><option value="true">Ücretli</option>
+          </select>
+          {(errors.IsPaid || errors.isPaid || []).map((message) => <p className="field-errors" key={message}>{message}</p>)}
         </div>
         <div className="form-field"><label htmlFor="posting-status">İlan durumu</label>
           <select id="posting-status" name="status" value={fields.status} onChange={handleChange}>

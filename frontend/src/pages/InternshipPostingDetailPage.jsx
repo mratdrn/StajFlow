@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getMyApplicationPosting } from "../services/applicationService.js";
 import { getInternshipPosting } from "../services/internshipPostingService.js";
-import { formatDate, locationLabel, workArrangementLabel } from "../components/formatters.js";
+import { compensationLabel, formatDate, locationLabel, postingTitle, workArrangementLabel } from "../components/formatters.js";
 import Icon from "../components/Icon.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import StatePanel from "../components/StatePanel.jsx";
@@ -53,7 +53,7 @@ export default function InternshipPostingDetailPage({ applicationPosting = false
   const isOpen = posting?.status === 'Published' && !isExpired;
   return (
     <>
-      <Link className="back-link" to={applicationPosting ? `/ogrenci/basvurular/${id}` : '/staj-ilanlari'}><Icon name="back" />{applicationPosting ? 'Başvuruma dön' : 'İlanlara dön'}</Link>
+      <Link className="back-link" to="/staj-ilanlari"><Icon name="back" />İlanlara dön</Link>
       {isLoading ? <><h1 className="sr-only">İlan ayrıntıları</h1><LoadingState detail /></> : notFound ? (
         <><h1 className="page-title">İlan bulunamadı</h1><StatePanel title="Bu ilan şu anda görüntülenemiyor" backLink={!applicationPosting}>{applicationPosting ? 'Başvuru bulunamadı veya bu ilanı görüntüleme yetkiniz yok.' : 'İlan kaldırılmış veya yayından alınmış olabilir. Diğer staj ilanlarını inceleyebilirsin.'}</StatePanel></>
       ) : error ? (
@@ -61,13 +61,22 @@ export default function InternshipPostingDetailPage({ applicationPosting = false
       ) : posting && (
         <>
           <header className="detail-header">
-            <div className="detail-company"><CompanyAvatar name={posting.companyName} logoUrl={posting.companyLogoUrl} /><span>{posting.companyName}</span></div>
-            <h1>{posting.title}</h1>
-            {posting.shortDescription && <p className="intro-copy">{posting.shortDescription}</p>}
-            <div className="detail-tags">
+            <div className="detail-heading-top">
+              <div className="detail-company">
+                <CompanyAvatar name={posting.companyName} logoUrl={posting.companyLogoUrl} />
+                <div><p className="eyebrow">STAJ İLANI</p><span>{posting.companyName}</span></div>
+              </div>
               <span className={`badge${isOpen ? ' badge-published' : ''}`}>{isOpen && <span className="status-dot" />}{isOpen ? 'Yayında' : isExpired ? 'Süresi doldu' : 'Başvuruya kapalı'}</span>
-              <span className="badge">{workArrangementLabel(posting.workArrangement)}</span>
-              <span className="posted-date">Yayımlanma: {formatDate(posting.createdAt)}</span>
+            </div>
+            <h1>{postingTitle(posting)}</h1>
+            {posting.shortDescription && <p className="intro-copy">{posting.shortDescription}</p>}
+            <div className="detail-heading-footer">
+              <div className="detail-meta">
+                {posting.location && <span><Icon name="pin" />{locationLabel(posting)}</span>}
+                <span><Icon name="briefcase" />{workArrangementLabel(posting.workArrangement)}</span>
+                <span><Icon name="banknote" />{compensationLabel(posting.isPaid)}</span>
+              </div>
+              <span className="posted-date"><Icon name="calendar" />Yayımlanma: {formatDate(posting.createdAt)}</span>
             </div>
           </header>
           {applicationPosting && <p className="success-notice" role="status">{isExpired
@@ -91,6 +100,7 @@ export default function InternshipPostingDetailPage({ applicationPosting = false
               <dl>
                 <div><dt><Icon name="pin" />Konum</dt><dd>{locationLabel(posting)}</dd></div>
                 <div><dt><Icon name="globe" />Çalışma biçimi</dt><dd>{workArrangementLabel(posting.workArrangement)}</dd></div>
+                <div><dt><Icon name="banknote" />Ücret durumu</dt><dd>{compensationLabel(posting.isPaid)}</dd></div>
                 <div><dt><Icon name="clock" />Son başvuru tarihi</dt><dd>{formatDate(posting.applicationDeadline)}</dd></div>
                 <div><dt><Icon name="calendar" />Başlangıç tarihi</dt><dd>{formatDate(posting.startDate)}</dd></div>
                 <div><dt><Icon name="calendar" />Bitiş tarihi</dt><dd>{formatDate(posting.endDate)}</dd></div>

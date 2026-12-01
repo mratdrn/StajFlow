@@ -24,7 +24,8 @@ public class InternshipPostingService(ApplicationDbContext context) : IInternshi
             posting.EndDate,
             posting.CreatedAt,
             new List<InternshipRequirementDto>(), posting.ShortDescription,
-            posting.CompanyProfile.LogoVersion.HasValue ? "/api/companies/" + posting.CompanyProfileId + "/logo?v=" + posting.CompanyProfile.LogoVersion.Value.ToString().ToLower() : null);
+                posting.CompanyProfile.LogoVersion.HasValue ? "/api/companies/" + posting.CompanyProfileId + "/logo?v=" + posting.CompanyProfile.LogoVersion.Value.ToString().ToLower() : null,
+                posting.IsPaid);
 
     public async Task<IReadOnlyList<InternshipPostingListDto>> ListAsync(
         PostingSearchRequest search, CancellationToken cancellationToken = default) =>
@@ -42,6 +43,8 @@ public class InternshipPostingService(ApplicationDbContext context) : IInternshi
             .Where(posting => posting.Status == PostingStatus.Published && (posting.ApplicationDeadline == null || posting.ApplicationDeadline > now));
 
         var keyword = search.Keyword?.Trim();
+        if (search.CompanyId.HasValue)
+            query = query.Where(posting => posting.CompanyProfileId == search.CompanyId.Value);
         var location = search.Location?.Trim();
         if (!string.IsNullOrEmpty(keyword))
             query = query.Where(posting => posting.Title.Contains(keyword) || posting.Description.Contains(keyword) ||
@@ -68,7 +71,8 @@ public class InternshipPostingService(ApplicationDbContext context) : IInternshi
                 posting.StartDate,
                 posting.EndDate,
                 posting.CreatedAt, posting.ShortDescription,
-                posting.CompanyProfile.LogoVersion.HasValue ? "/api/companies/" + posting.CompanyProfileId + "/logo?v=" + posting.CompanyProfile.LogoVersion.Value.ToString().ToLower() : null));
+                posting.CompanyProfile.LogoVersion.HasValue ? "/api/companies/" + posting.CompanyProfileId + "/logo?v=" + posting.CompanyProfile.LogoVersion.Value.ToString().ToLower() : null,
+                posting.IsPaid));
     }
 
     public async Task<InternshipPostingDetailDto?> GetByIdAsync(

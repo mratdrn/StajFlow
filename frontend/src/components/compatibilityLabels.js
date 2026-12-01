@@ -10,3 +10,7 @@ export const requiredCriteriaLabels = {
 export function compatibilityScore(result) {
   return result?.status === 'Calculated' && Number.isFinite(result.score) ? percentage.format(result.score / 100) : null;
 }
+
+export function scoreBadgeStyle(score) {
+  return { '--score-hue': Math.min(100, Math.max(0, score)) * 1.2 };
+}

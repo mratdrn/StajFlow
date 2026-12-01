@@ -13,5 +13,6 @@ public record InternshipPostingListDto(
     [property: JsonPropertyName("endDate")] DateOnly? EndDate,
     [property: JsonPropertyName("createdAt")] DateTimeOffset CreatedAt,
     [property: JsonPropertyName("shortDescription")] string? ShortDescription = null,
-    [property: JsonPropertyName("companyLogoUrl")] string? CompanyLogoUrl = null);
+    [property: JsonPropertyName("companyLogoUrl")] string? CompanyLogoUrl = null,
+    [property: JsonPropertyName("isPaid")] bool IsPaid = false);
 

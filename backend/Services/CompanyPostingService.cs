@@ -22,7 +22,7 @@ public class CompanyPostingService(ApplicationDbContext context, PostingAnalysis
             .OrderByDescending(posting => posting.CreatedAt).ThenByDescending(posting => posting.Id)
             .Select(posting => new InternshipPostingListDto(posting.Id, posting.Title, posting.CompanyProfile.Name,
                 posting.Location, posting.WorkArrangement.ToString(), posting.Status.ToString(), posting.ApplicationDeadline,
-                posting.StartDate, posting.EndDate, posting.CreatedAt, posting.ShortDescription))
+                posting.StartDate, posting.EndDate, posting.CreatedAt, posting.ShortDescription, null, posting.IsPaid))
             .ToListAsync(cancellationToken);
     }
 
@@ -114,6 +114,7 @@ public class CompanyPostingService(ApplicationDbContext context, PostingAnalysis
         posting.Description = request.Description.Trim();
         posting.Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim();
         posting.WorkArrangement = Enum.Parse<WorkArrangement>(request.WorkArrangement);
+        posting.IsPaid = request.IsPaid ?? throw new ArgumentException("Staj ücret bilgisi gereklidir.", nameof(request));
         posting.Status = Enum.Parse<PostingStatus>(request.Status);
         posting.ApplicationDeadline = request.ApplicationDeadline;
         posting.StartDate = request.StartDate;
@@ -126,5 +127,5 @@ public class CompanyPostingService(ApplicationDbContext context, PostingAnalysis
     private static CompanyPostingDto CreateDto(InternshipPosting posting) => new(posting.Id, posting.Title, posting.Description,
         posting.Location, posting.WorkArrangement.ToString(), posting.Status.ToString(), posting.ApplicationDeadline, posting.StartDate,
         posting.EndDate, posting.CreatedAt, [],
-        Convert.ToBase64String(posting.RowVersion), posting.ShortDescription);
+        Convert.ToBase64String(posting.RowVersion), posting.ShortDescription, posting.IsPaid);
 }

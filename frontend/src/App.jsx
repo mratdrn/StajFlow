@@ -18,6 +18,8 @@ import IncomingApplicationsPage from "./pages/IncomingApplicationsPage.jsx";
 import CompanyApplicationDetailPage from "./pages/CompanyApplicationDetailPage.jsx";
 import { useAuth } from "./components/AuthProvider.jsx";
 import Footer from "./components/Footer.jsx";
+import CompaniesPage from "./pages/CompaniesPage.jsx";
+import CompanyDetailPage from "./pages/CompanyDetailPage.jsx";
 
 export default function App() {
   const { pathname } = useLocation();
@@ -43,6 +45,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<PublicPostingRoute><InternshipPostingsPage /></PublicPostingRoute>} />
           <Route path="/staj-ilanlari" element={<PublicPostingRoute><InternshipPostingsPage /></PublicPostingRoute>} />
+          <Route path="/sirketler" element={<PublicPostingRoute><CompaniesPage /></PublicPostingRoute>} />
+          <Route path="/sirketler/:id" element={<PublicPostingRoute><CompanyDetailPage /></PublicPostingRoute>} />
           <Route path="/staj-ilanlari/:id" element={<PublicPostingRoute><InternshipPostingDetailPage /></PublicPostingRoute>} />
           <Route path="/internships" element={<Navigate to="/staj-ilanlari" replace />} />
           <Route path="/internships/:id" element={<LegacyPostingRedirect />} />

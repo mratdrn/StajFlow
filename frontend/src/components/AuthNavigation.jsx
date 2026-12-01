@@ -21,17 +21,24 @@ export default function AuthNavigation() {
 
   return <div className="navigation-group">
     <nav className="main-navigation" aria-label="Ana menü">
-      {user?.role !== 'Company' && <NavLink className="nav-link" to="/staj-ilanlari">Staj ilanları</NavLink>}
+      {user?.role !== 'Company' && <>
+        <NavLink className="nav-link" to="/staj-ilanlari">Staj İlanları</NavLink>
+        {user?.role !== 'Student' && <NavLink className="nav-link" to="/sirketler">Şirketler</NavLink>}
+      </>}
       {isLoading ? <span className="nav-status" role="status">Oturum denetleniyor…</span> : user ? (
         <>
           {user.role === 'Company' && <NavLink className="nav-link" to="/sirket/ilanlar">İlanlarım</NavLink>}
           {user.role === 'Company' && <NavLink className="nav-link" to="/sirket/basvurular">Gelen başvurular</NavLink>}
-          <NavLink className="nav-link" to={profilePath(user.role)}>{user.role === 'Student' ? 'Öğrenci profili' : 'Şirket profili'}</NavLink>
+          {user.role === 'Company' && <NavLink className="nav-link" to={profilePath(user.role)}>Şirket profili</NavLink>}
           {user.role === 'Company' && <NavLink className="nav-link" to="/sirket/gecmis-ilanlar">Geçmiş ilanlar</NavLink>}
           {user.role === 'Company' && <NavLink className="nav-link" to="/sirket/taslak-ilanlar">Taslak ilanlar</NavLink>}
-          {user.role === 'Student' && <NavLink className="nav-link" to="/ogrenci/ozgecmisler">Özgeçmişlerim</NavLink>}
-          {user.role === 'Student' && <NavLink className="nav-link" to="/ogrenci/basvurular">Başvurularım</NavLink>}
-          <button className="nav-button" type="button" onClick={handleLogout} disabled={isProcessing || isCheckingSession}>{isProcessing ? 'Çıkış yapılıyor…' : 'Çıkış yap'}</button>
+          {user.role === 'Student' && <>
+            <NavLink className="nav-link" to="/ogrenci/ozgecmisler">Özgeçmişler</NavLink>
+            <NavLink className="nav-link" to="/ogrenci/basvurular">Başvurular</NavLink>
+            <NavLink className="nav-link" to="/sirketler">Şirketler</NavLink>
+            <NavLink className="nav-link" to={profilePath(user.role)}>Profil</NavLink>
+          </>}
+          <button className="nav-button" type="button" onClick={handleLogout} disabled={isProcessing || isCheckingSession}>{isProcessing ? 'Çıkış yapılıyor…' : user.role === 'Student' ? 'Çıkış Yap' : 'Çıkış yap'}</button>
         </>
       ) : (
         <>

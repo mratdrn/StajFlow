@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { compatibilityScore } from "./compatibilityLabels.js";
+import { compatibilityScore, scoreBadgeStyle } from "./compatibilityLabels.js";
 
 const criterionGroups = [
   ['Required', true, 'Eşleşen zorunlu kriterler'],
@@ -37,12 +37,18 @@ function UnavailableResult({ result, snapshot }) {
   }
 }
 
-function CompactSummary({ result, score, criteria }) {
+function criterionDescription(item) {
+  const description = item.description?.trim();
+  const department = item.category === 'Education' && description?.match(/^Bölüm:\s*(.+)$/iu);
+  return department ? `${department[1]} koşulu` : description;
+}
+
+function CompactSummary({ result, score, criteria, heading, snapshot }) {
   if (score === null) return <p className="compatibility-unavailable">Uyumluluk hesaplanamadı</p>;
 
   const required = criteria.filter((item) => item.type === 'Required' && item.matchStatus === 'NoEvidence');
   const preferred = criteria.filter((item) => item.type === 'Preferred' && item.matchStatus === 'NoEvidence');
-  const missing = [...new Set([...required, ...preferred].map((item) => item.description?.trim()).filter(Boolean))];
+  const missing = [...new Set([...required, ...preferred].map(criterionDescription).filter(Boolean))];
   const both = required.length > 0 && preferred.length > 0;
   const warning = both ? 'Kriterlerin tamamı CV’de doğrulanamadı.'
     : required.length ? 'Zorunlu kriterlerin tamamı CV’de doğrulanamadı.'
@@ -53,17 +59,19 @@ function CompactSummary({ result, score, criteria }) {
     ? `${introduction} ${names} için CV’nizde yeterli kanıt bulunamadı. Başvurunuzda bol şans!`
     : criteria.length
     ? 'İlanın zorunlu ve tercih edilen kriterlerinde doğrulanamayan bir koşul bulunmuyor. Başvurunuzda bol şans!'
-    : result?.socialIndicators?.length
+    : (snapshot ? result?.data?.socialIndicators : result?.socialIndicators)?.length
     ? 'Bu ilanda zorunlu veya tercih edilen kriter bulunmuyor. Uyumluluk puanı sosyal beceri beklentilerine göre hesaplandı. Başvurunuzda bol şans!'
     : 'İlanın değerlendirilen kriterleri için doğrulanamayan bir koşul bulunmuyor. Başvurunuzda bol şans!';
 
-  return <>
-    <div className="compatibility-score-summary">
-      <p className="compatibility-score">{score}</p>
+  return <div className="compatibility-score-summary">
+    <p className="posting-compatibility compatibility-summary-score" style={scoreBadgeStyle(result.score)}>{score}</p>
+    <div className="compatibility-summary-copy">
+      <h2 id={heading}>{snapshot ? 'Başvuru anındaki uyumluluk' : 'İlanla uyumluluğunuz'}</h2>
       {warning && <p className="compatibility-warning">{warning}</p>}
+      <p className="compatibility-summary-description">{explanation}</p>
+      {snapshot && <p className="compatibility-snapshot-note">Başvuru anında kaydedilmiştir; sonraki CV ve ilan değişikliklerinden etkilenmez.</p>}
     </div>
-    <p>{explanation}</p>
-  </>;
+  </div>;
 }
 
 export default function CompatibilityResult({ result, snapshot = false, compact = false, children }) {
@@ -73,9 +81,9 @@ export default function CompatibilityResult({ result, snapshot = false, compact 
   const warnings = snapshot ? result?.data?.mandatoryWarnings : result?.mandatoryWarnings;
   const social = snapshot ? result?.data?.socialIndicators : result?.socialIndicators;
 
-  return <section className="compatibility-panel" aria-labelledby={heading}>
-    <h2 id={heading}>{snapshot ? 'Başvuru anındaki uyumluluk' : 'İlanla uyumluluğunuz'}</h2>
-    {compact ? <CompactSummary result={result} score={score} criteria={criteria} /> : <>
+  return <section className={`compatibility-panel${compact ? ' compatibility-panel-compact' : ''}${compact && score !== null ? ' compatibility-panel-scored' : ''}`} aria-labelledby={heading}>
+    {(!compact || score === null) && <h2 id={heading}>{snapshot ? 'Başvuru anındaki uyumluluk' : 'İlanla uyumluluğunuz'}</h2>}
+    {compact ? <CompactSummary result={result} score={score} criteria={criteria} heading={heading} snapshot={snapshot} /> : <>
       {score !== null ? <p className="compatibility-score">{score}</p>
         : <p className="compatibility-unavailable">Uyumluluk hesaplanamadı</p>}
       {warnings?.map((warning, index) => <p className="compatibility-warning" key={index}>{warning.message}</p>)}

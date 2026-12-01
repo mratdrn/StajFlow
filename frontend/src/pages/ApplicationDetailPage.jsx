@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { getMyApplication, withdrawApplication } from "../services/applicationService.js";
-import { applicationStatusLabel, postingStatusLabel, locationLabel, workArrangementLabel } from "../components/formatters.js";
+import { applicationStatusLabel, postingStatusLabel, postingTitle, locationLabel, workArrangementLabel } from "../components/formatters.js";
 import StatePanel from "../components/StatePanel.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import CompatibilityResult from "../components/CompatibilityResult.jsx";
@@ -64,7 +64,7 @@ export default function ApplicationDetailPage() {
     } finally { setIsWithdrawing(false); }
   }
 
-  return <div className="profile-page">
+  return <div className="profile-page student-application-detail">
     <Link className="back-link" to="/ogrenci/basvurular">← Başvurularıma dön</Link>
     <h1 className="page-title">Başvuru ayrıntıları</h1>
     {error && application && <p className="form-alert" role="alert">Başvuru durumu yenilenemedi. {error.message}</p>}
@@ -73,17 +73,18 @@ export default function ApplicationDetailPage() {
       !application ? <LoadingState /> : <>
         {location.state?.success && <p className="success-notice" role="status">{location.state.success}</p>}
         <article className="profile-card">
-          <span className="badge">{applicationStatusLabel(application.status)}</span>
-          <h2>{application.title}</h2><p className="muted">{application.companyName}</p>
-          <CompatibilityResult result={application.evaluation} snapshot />
-          <dl>
-            <div><dt>Başvuru durumu</dt><dd>{applicationStatusLabel(application.status)}</dd></div>
+          <header className="student-application-heading">
+            <div><p className="company-name">{application.companyName}</p><h2>{postingTitle(application)}</h2></div>
+            <span className="badge">{applicationStatusLabel(application.status)}</span>
+          </header>
+          <CompatibilityResult result={application.evaluation} snapshot compact />
+          <dl className="student-application-details">
             <div><dt>Başvuru zamanı</dt><dd>{new Date(application.appliedAt).toLocaleString('tr-TR')}</dd></div>
             <div><dt>Son durum güncellemesi</dt><dd>{application.statusUpdatedAt ? new Date(application.statusUpdatedAt).toLocaleString('tr-TR') : 'Henüz güncellenmedi'}</dd></div>
             <div><dt>Konum ve çalışma biçimi</dt><dd>{locationLabel(application)} · {workArrangementLabel(application.workArrangement)}</dd></div>
             <div><dt>Başvuruda kullanılan özgeçmiş</dt><dd><Link className="text-link" to={`/ogrenci/ozgecmisler/${application.resumeId}`}>{application.resumeFileName}</Link></dd></div>
-            <div><dt>Ön yazı</dt><dd>{application.coverLetter || 'Eklenmedi'}</dd></div>
             <div><dt>İlanın güncel durumu</dt><dd>{application.postingStatus !== 'Closed' && application.applicationDeadline && new Date(application.applicationDeadline) <= new Date() ? 'Süresi doldu' : postingStatusLabel(application.postingStatus)}</dd></div>
+            <div className="student-application-cover-letter"><dt>Ön yazı</dt><dd>{application.coverLetter || 'Eklenmedi'}</dd></div>
           </dl>
           <div className="profile-form-actions"><button className="button secondary-button" type="button" disabled={isWithdrawing} onClick={() => setAttempt((value) => value + 1)}>Durumu yenile</button>
             <Link className="button" to={`/ogrenci/basvurular/${application.id}/ilan`}>İlanı görüntüle</Link>

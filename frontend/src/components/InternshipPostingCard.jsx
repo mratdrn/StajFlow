@@ -1,27 +1,30 @@
 import CompanyAvatar from "./CompanyAvatar.jsx";
 import { Link } from "react-router";
 import Icon from "./Icon.jsx";
-import { formatDate, locationLabel, workArrangementLabel } from "./formatters.js";
+import { compensationLabel, formatDate, locationLabel, postingTitle, workArrangementLabel } from "./formatters.js";
+import PostingCompatibilityBadge from "./PostingCompatibilityBadge.jsx";
 
-export default function InternshipPostingCard({ posting }) {
+export default function InternshipPostingCard({ posting, compatibilityScope }) {
+  const title = postingTitle(posting);
   return (
     <article className="posting-card">
       <div className="card-top">
-        <CompanyAvatar name={posting.companyName} logoUrl={posting.companyLogoUrl} />
-        <span className="badge">
-          {workArrangementLabel(posting.workArrangement)}
-        </span>
+        <div className="card-company">
+          <CompanyAvatar name={posting.companyName} logoUrl={posting.companyLogoUrl} />
+          <p className="company-name">{posting.companyName}</p>
+        </div>
+        {compatibilityScope && <PostingCompatibilityBadge key={compatibilityScope} postingId={posting.id} />}
       </div>
-      <p className="company-name">{posting.companyName}</p>
-      <h3><Link to={`/staj-ilanlari/${posting.id}`}>{posting.title}</Link></h3>
+      <h3><Link to={`/staj-ilanlari/${posting.id}`}>{title}</Link></h3>
       {posting.shortDescription && <p className="posting-short-description">{posting.shortDescription}</p>}
       <div className="card-meta">
         <span><Icon name="pin" />{locationLabel(posting)}</span>
-        <span><Icon name="calendar" />{formatDate(posting.startDate, 'Başlangıç tarihi esnek')}</span>
+        <span><Icon name="briefcase" />{workArrangementLabel(posting.workArrangement)}</span>
+        {typeof posting.isPaid === 'boolean' && <span><Icon name="banknote" />{compensationLabel(posting.isPaid)}</span>}
       </div>
       <div className="card-footer">
         <span className="deadline"><Icon name="clock" />{posting.applicationDeadline ? `Son başvuru: ${formatDate(posting.applicationDeadline)}` : 'Son başvuru tarihi belirtilmemiş'}</span>
-        <Link className="detail-link" to={`/staj-ilanlari/${posting.id}`} aria-label={`İlan ayrıntıları: ${posting.title}`}>Ayrıntıları gör <Icon name="arrow" /></Link>
+        <Link className="detail-link" to={`/staj-ilanlari/${posting.id}`} aria-label={`İlan ayrıntıları: ${title}`}>Ayrıntıları gör <Icon name="arrow" /></Link>
       </div>
     </article>
   );

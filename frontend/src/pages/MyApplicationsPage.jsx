@@ -66,9 +66,9 @@ export default function MyApplicationsPage() {
   }
 
   return <>
-    <div className="posting-management-heading"><div><p className="eyebrow">ÖĞRENCİ HESABI</p><h1 className="page-title" id="applications-heading">Başvurularım</h1>
+    <div className="posting-management-heading"><div><h1 className="page-title" id="applications-heading">Başvurularım</h1>
       <p className="muted">Gönderdiğiniz başvuruları ve güncel durumlarını takip edin.</p></div>
-      <div className="profile-form-actions"><button className="button secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>Durumları yenile</button><Link className="button" to="/staj-ilanlari">İlanları incele</Link></div></div>
+      <div className="profile-form-actions"><button className="button secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>Durumları yenile</button><Link className="button primary-action" to="/staj-ilanlari">İlanları incele</Link></div></div>
     {location.state?.success && <p className="success-notice" role="status">{location.state.success}</p>}
     <div className="application-status-filters" role="group" aria-label="Başvuru durumuna göre filtrele">
       {statusFilters.map((filter) => <button className="button secondary-button application-status-filter" key={filter.value || 'All'}

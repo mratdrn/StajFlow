@@ -28,6 +28,10 @@ public abstract class PostingContentRequest : IValidatableObject
     [JsonPropertyName("workArrangement")]
     public string WorkArrangement { get; set; } = "OnSite";
 
+    [Required(ErrorMessage = "Geçerli bir ücret durumu seçin.")]
+    [JsonPropertyName("isPaid")]
+    public bool? IsPaid { get; set; } = false;
+
     [Required(ErrorMessage = "İlan durumunu seçin.")]
     [AllowedValues("Draft", "Published", ErrorMessage = "İlan durumu geçersiz.")]
     [JsonPropertyName("status")]

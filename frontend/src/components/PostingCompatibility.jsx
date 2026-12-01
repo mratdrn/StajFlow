@@ -12,7 +12,7 @@ export default function PostingCompatibility({ postingId, resumeId }) {
   const load = useCallback((signal) => getPostingCompatibility(postingId, resumeId, signal), [postingId, resumeId]);
   const { value: result, isLoading, failed, reload } = usePollingQuery(load, isPending);
 
-  if (isLoading || failed) return <section className="compatibility-panel" aria-label="İlanla uyumluluğunuz">
+  if (isLoading || failed) return <section className="compatibility-panel compatibility-panel-compact" aria-label="İlanla uyumluluğunuz">
     <h2>İlanla uyumluluğunuz</h2>
     {isLoading ? <p role="status">Uyumluluk sonucu yükleniyor…</p> : <>
       <p role="alert">Uyumluluk sonucu alınamadı. Başvuruya devam edebilirsiniz.</p>

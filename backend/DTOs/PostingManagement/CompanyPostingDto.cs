@@ -15,4 +15,5 @@ public record CompanyPostingDto(
     [property: JsonPropertyName("createdAt")] DateTimeOffset CreatedAt,
     [property: JsonPropertyName("requirements")] IReadOnlyList<InternshipRequirementDto> Requirements,
     [property: JsonPropertyName("rowVersion")] string RowVersion,
-    [property: JsonPropertyName("shortDescription")] string? ShortDescription = null);
+    [property: JsonPropertyName("shortDescription")] string? ShortDescription = null,
+    [property: JsonPropertyName("isPaid")] bool IsPaid = false);

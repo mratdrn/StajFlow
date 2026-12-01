@@ -496,6 +496,11 @@ namespace StajFlow.Api.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("EndDate");
 
+                    b.Property<bool>("IsPaid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Location")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)")

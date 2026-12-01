@@ -20,6 +20,7 @@ public class InternshipPosting
     [Column("Location")]
     public string? Location { get; set; }
     public WorkArrangement WorkArrangement { get; set; } = WorkArrangement.OnSite;
+    public bool IsPaid { get; set; }
     public PostingStatus Status { get; set; } = PostingStatus.Published;
     [Column("ApplicationDeadline")]
     public DateTimeOffset? ApplicationDeadline { get; set; }

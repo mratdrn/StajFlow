@@ -18,6 +18,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection bağlantı ayarı zorunludur.")));
 
 builder.Services.AddScoped<IInternshipPostingService, InternshipPostingService>();
+builder.Services.AddScoped<CompanyDirectoryService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IStudentAccountService, StudentAccountService>();

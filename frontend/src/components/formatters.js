@@ -14,6 +14,17 @@ export function locationLabel(posting) {
   return posting.location || (posting.workArrangement === 'Remote' ? 'Uzaktan' : 'Konum belirtilmemiş');
 }
 
+export function postingTitle(posting) {
+  const title = posting.title.trim();
+  const company = posting.companyName.replace(/\s+/g, '').toLocaleLowerCase('tr-TR');
+  for (const separator of title.matchAll(/[-–—]/g)) {
+    const prefix = title.slice(0, separator.index).replace(/\s+/g, '').toLocaleLowerCase('tr-TR');
+    const name = title.slice(separator.index + 1).trim();
+    if (prefix === company && name) return name;
+  }
+  return title;
+}
+
 export function companyInitials(name) {
   return name.replace(/\([^)]*\)/g, '').trim().split(/\s+/).slice(0, 2)
     .map((word) => word[0]).join('').toLocaleUpperCase('tr-TR');
@@ -36,4 +47,8 @@ export function applicationStatusLabel(status, role = 'Student') {
 
 export function workArrangementLabel(value) {
   return { OnSite: 'İş yerinde', Hybrid: 'Hibrit', Remote: 'Uzaktan' }[value] || 'Belirtilmemiş';
+}
+
+export function compensationLabel(isPaid) {
+  return isPaid === true ? 'Ücretli' : 'Belirtilmedi';
 }

@@ -104,18 +104,21 @@ export default function ResumesPage() {
   }
 
   return <>
-    <p className="eyebrow">ÖĞRENCİ HESABI</p>
-    <h1 className="page-title">Özgeçmişlerim</h1>
-    <p className="muted">PDF özgeçmişlerinizi yükleyin, görüntüleyin ve kaldırın. Başvuruda kullandığınız özgeçmişler kaldırılamaz.</p>
+    <div className="resumes-heading">
+      <h1 className="page-title">Özgeçmişlerim</h1>
+      <p className="muted">PDF özgeçmişlerinizi yükleyin, görüntüleyin ve kaldırın. Başvuruda kullandığınız özgeçmişler kaldırılamaz.</p>
+    </div>
     {success && <p className="success-notice" role="status">{success}</p>}
     {error ? <StatePanel title="Özgeçmişleriniz yüklenemedi" isError onRetry={() => setAttempt((value) => value + 1)}>{error}</StatePanel> : !data ? <LoadingState /> : <>
       <form className="resume-upload" onSubmit={upload}>
         <h2>PDF özgeçmiş yükle</h2>
-        <div className="form-field"><label htmlFor="resume-file">PDF dosyası</label>
-          <input ref={fileField} id="resume-file" type="file" accept=".pdf,application/pdf" disabled={isBusy} aria-describedby="file-size-limit" />
-          <p className="field-hint" id="file-size-limit">En fazla {data.maxFileSizeBytes / 1024 / 1024} MB. Her yükleme ayrı bir özgeçmiş olarak saklanır.</p></div>
+        <div className="resume-upload-row">
+          <div className="form-field"><label htmlFor="resume-file">PDF dosyası</label>
+            <input ref={fileField} id="resume-file" type="file" accept=".pdf,application/pdf" disabled={isBusy} aria-describedby="file-size-limit" /></div>
+          <button className="button primary-action" disabled={isBusy} type="submit">{isLoading ? 'Yükleniyor…' : 'Özgeçmiş yükle'}</button>
+        </div>
+        <p className="field-hint" id="file-size-limit">En fazla {data.maxFileSizeBytes / 1024 / 1024} MB. Her yükleme ayrı bir özgeçmiş olarak saklanır.</p>
         {uploadError && <p className="form-alert" role="alert">{uploadError}</p>}
-        <button className="button primary-action" disabled={isBusy} type="submit">{isLoading ? 'Yükleniyor…' : 'Özgeçmiş yükle'}</button>
       </form>
       <section aria-labelledby="resume-list"><h2 id="resume-list">Yüklediğiniz özgeçmişler</h2>
         {removeError && <p className="form-alert" role="alert">{removeError}</p>}

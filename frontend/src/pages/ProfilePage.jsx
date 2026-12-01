@@ -41,8 +41,8 @@ export default function ProfilePage({ role }) {
 
   return <section className={`profile-page ${role === 'Company' ? 'company-profile-page' : 'student-profile-page'}`}>
     <div className="posting-management-heading"><div>
-      <p className="eyebrow">{role === 'Company' ? 'ŞİRKET HESABI' : 'HESABIM'}</p>
-      <h1 className="page-title">{roleName(role)} profili</h1>
+      {role === 'Company' && <p className="eyebrow">ŞİRKET HESABI</p>}
+      <h1 className="page-title">{role === 'Company' ? 'Şirket profili' : 'Profil'}</h1>
       <p className="muted">{role === 'Company' ? 'Şirket bilgilerinizi ve hesap tercihlerinizi tek yerden yönetin.' : 'Kişisel bilgilerinizi, eğitiminizi ve hesap tercihlerinizi yönetin.'}</p>
     </div></div>
     {location.state?.signedIn && <p className="success-notice" role="status">Başarıyla giriş yaptınız.</p>}
