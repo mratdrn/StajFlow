@@ -46,7 +46,7 @@ public class AuthenticationController(IAuthenticationService service) : Controll
     {
         return await service.LoginAsync(request)
             ? Ok(new { message = "Başarıyla giriş yaptınız." })
-            : Unauthorized(new { message = "E-posta veya parola hatalı ya da hesap geçici olarak kilitli." });
+            : Unauthorized(new { message = "E-posta veya parolanızı kontrol edip tekrar deneyin." });
     }
 
     [Authorize]

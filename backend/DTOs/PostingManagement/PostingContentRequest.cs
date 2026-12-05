@@ -37,8 +37,9 @@ public abstract class PostingContentRequest : IValidatableObject
     [JsonPropertyName("status")]
     public string Status { get; set; } = "Published";
 
+    [Required(ErrorMessage = "Son başvuru tarihi zorunludur.")]
     [JsonPropertyName("applicationDeadline")]
-    public DateTimeOffset? ApplicationDeadline { get; set; }
+    public DateOnly? ApplicationDeadline { get; set; }
 
     [JsonPropertyName("startDate")]
     public DateOnly? StartDate { get; set; }

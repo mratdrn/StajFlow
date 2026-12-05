@@ -22,7 +22,7 @@ export default function ProfilePage({ role }) {
   const [isEditing, setIsEditing] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   useEffect(() => {
-    document.title = `${roleName(role)} profili | StajFlow`;
+    document.title = role === 'Company' ? 'Profil | StajFlow' : `${roleName(role)} profili | StajFlow`;
     const abortController = new AbortController();
     setProfile(null);
     setError('');
@@ -41,9 +41,8 @@ export default function ProfilePage({ role }) {
 
   return <section className={`profile-page ${role === 'Company' ? 'company-profile-page' : 'student-profile-page'}`}>
     <div className="posting-management-heading"><div>
-      {role === 'Company' && <p className="eyebrow">ŞİRKET HESABI</p>}
-      <h1 className="page-title">{role === 'Company' ? 'Şirket profili' : 'Profil'}</h1>
-      <p className="muted">{role === 'Company' ? 'Şirket bilgilerinizi ve hesap tercihlerinizi tek yerden yönetin.' : 'Kişisel bilgilerinizi, eğitiminizi ve hesap tercihlerinizi yönetin.'}</p>
+      <h1 className="page-title">Profil</h1>
+      <p className="muted">{role === 'Company' ? 'Şirket bilgilerinizi ve hesap ayarlarınızı yönetin.' : 'Kişisel bilgilerinizi, eğitiminizi ve hesap tercihlerinizi yönetin.'}</p>
     </div></div>
     {location.state?.signedIn && <p className="success-notice" role="status">Başarıyla giriş yaptınız.</p>}
     {successMessage && <p className="success-notice" role="status">{successMessage}</p>}

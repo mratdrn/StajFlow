@@ -58,7 +58,8 @@ public class InternshipPostingService(ApplicationDbContext context) : IInternshi
         }
 
         return query
-            .OrderByDescending(posting => posting.CreatedAt)
+            .OrderBy(posting => posting.ApplicationDeadline == null)
+            .ThenBy(posting => posting.ApplicationDeadline)
             .ThenByDescending(posting => posting.Id)
             .Select(posting => new InternshipPostingListDto(
                 posting.Id,

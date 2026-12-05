@@ -45,6 +45,13 @@ public class CompanyPostingsController(ICompanyPostingService service, PostingAn
         return result.Error.HasValue ? ReturnError(result.Error.Value) : Ok(result.Posting);
     }
 
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, DeletePostingRequest request, CancellationToken cancellationToken)
+    {
+        var error = await service.DeleteDraftAsync(IdentityUserId, id, request, cancellationToken);
+        return error.HasValue ? ReturnError(error.Value) : NoContent();
+    }
+
     [HttpGet("{id:int}/analysis")]
     public async Task<ActionResult<PostingAnalysisDto>> GetAnalysis(int id, CancellationToken cancellationToken)
     {
@@ -69,8 +76,10 @@ public class CompanyPostingsController(ICompanyPostingService service, PostingAn
     {
         PostingManagementError.NotFound => NotFound(),
         PostingManagementError.VersionConflict => Conflict(new { message = "İlan başka bir işlemde güncellendi. Güncel sürümü yükleyip tekrar deneyin." }),
+        PostingManagementError.NotDraft => Conflict(new { message = "Yalnız taslak ilanlar silinebilir. İlan listesini yenileyin." }),
+        PostingManagementError.HasApplications => Conflict(new { message = "Bu ilana başvuru yapıldığı için taslak silinemez. Başvuru geçmişi korunur." }),
         PostingManagementError.InvalidDeadline => ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
-            { ["applicationDeadline"] = ["Son başvuru için bugün veya sonraki bir tarih ve henüz geçmemiş bir saat seçin."] })
+            { ["applicationDeadline"] = ["Son başvuru için bugün veya sonraki bir tarih seçin."] })
             { Title = "Son başvuru tarihini kontrol edin." }),
         PostingManagementError.InvalidDescription => ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             { ["description"] = ["İlan açıklaması niteliklerle birlikte en fazla 10000 karakter olabilir."] })

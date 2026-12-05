@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getIncomingApplications } from "../services/companyApplicationService.js";
 import { getMyPostings } from "../services/companyPostingService.js";
-import { applicationStatusLabel } from "../components/formatters.js";
+import { applicationStatusLabel, postingTitle } from "../components/formatters.js";
 import StatePanel from "../components/StatePanel.jsx";
 import Pagination from "../components/Pagination.jsx";
 import LoadingState from "../components/LoadingState.jsx";
@@ -28,7 +28,7 @@ export default function IncomingApplicationsPage() {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    document.title = 'Gelen başvurular | StajFlow';
+    document.title = 'Başvurular | StajFlow';
     const abort = new AbortController();
     setApplications(null);
     setError('');
@@ -69,19 +69,21 @@ export default function IncomingApplicationsPage() {
   }
 
   return <section className="incoming-applications-page">
-    <div className="posting-management-heading"><div><p className="eyebrow">ŞİRKET HESABI</p><h1 className="page-title" id="incoming-applications-heading">Gelen başvurular</h1>
-      <p className="muted">İlanlarınıza başvuran öğrencileri ve başvuruda kullandıkları CV'leri inceleyin.</p></div>
+    <div className="posting-management-heading"><div><h1 className="page-title" id="incoming-applications-heading">Başvurular</h1>
+      <p className="muted">Adayları inceleyin ve başvuruları değerlendirin.</p></div>
       <button className="button secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>Başvuruları yenile</button></div>
-    <div className="company-filter-toolbar"><div className="application-posting-filter form-field"><label htmlFor="basvuru-ilani">İlana göre göster</label>
+    <div className="company-filter-toolbar">
+      <div className="application-posting-filter form-field"><label htmlFor="basvuru-ilani">İlana göre göster</label>
       <select id="basvuru-ilani" value={postingId} onChange={(event) => changeFilters({ internshipPostingId: event.target.value })}>
         <option value="">Tüm ilanlarım</option>
-        {postings.map((posting) => <option key={posting.id} value={posting.id}>{posting.title}</option>)}
-      </select></div><p className="muted" role="status">{applications && !error ? `${pagination.totalCount} başvuru · Bu sayfada ${applications.length} kayıt` : 'Başvurularınız'}</p>
+        {postings.map((posting) => <option key={posting.id} value={posting.id}>{postingTitle(posting)}</option>)}
+      </select></div>
+      <p className="muted" role="status">{applications && !error ? `${pagination.totalCount} başvuru · Bu sayfada ${applications.length} kayıt` : 'Başvurularınız'}</p>
       <div className="application-status-filters company-application-status-filters" role="group" aria-label="Başvuru durumuna göre filtrele">
         {statusFilters.map((value) => <button className="button secondary-button application-status-filter" key={value || 'All'}
           type="button" aria-pressed={status === value} onClick={() => {
             if (status !== value) changeFilters({ status: value });
-          }}>{value ? applicationStatusLabel(value) : 'Tümü'}<span className="application-filter-count">{pagination.statusCounts ? pagination.statusCounts[value || 'All'] || 0 : '—'}</span></button>)}
+          }}>{value ? applicationStatusLabel(value) : 'Tümü'}</button>)}
       </div>
       <CompanyCompatibilityFilters key={JSON.stringify(filters)} active={filters} onApply={changeFilters}
         onClear={() => changeFilters(Object.fromEntries(compatibilityFilterKeys.map((name) => [name, ''])))} />
@@ -93,17 +95,25 @@ export default function IncomingApplicationsPage() {
           <table className="incoming-applications-table">
             <caption className="sr-only">İlanlarınıza yapılan başvurular</caption>
             <thead><tr><th scope="col">Aday</th><th scope="col">Başvurulan ilan</th><th scope="col">Başvuru tarihi</th><th scope="col">Uyumluluk</th><th scope="col">Durum</th><th scope="col">İşlem</th></tr></thead>
-            <tbody>{applications.map((application) => <tr key={application.id}>
+            <tbody>{applications.map((application) => {
+              const posting = postings.find((posting) => posting.id === application.internshipPostingId);
+              const title = postingTitle({ title: application.title, companyName: posting?.companyName || '' });
+              return <tr key={application.id}>
               <td><Link className="incoming-candidate-name" to={`/sirket/basvurular/${application.id}`}>{application.studentFullName}</Link>
-                <p className="muted">{[application.university, application.department].filter(Boolean).join(' · ') || 'Eğitim bilgisi belirtilmemiş'}</p></td>
-              <td>{application.title}</td>
+                <p className="muted incoming-candidate-education">
+                  {application.university && <span>{application.university}</span>}
+                  {application.department && <span>{application.department}</span>}
+                  {!application.university && !application.department && 'Eğitim bilgisi belirtilmemiş'}
+                </p></td>
+              <td>{title}</td>
               <td><time dateTime={application.appliedAt}>{new Date(application.appliedAt).toLocaleDateString('tr-TR')}<span className="muted">{new Date(application.appliedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></time></td>
               <td><strong className={`incoming-score${compatibilityScore(application.evaluation) === null ? ' incoming-score-unavailable' : ''}`}
                 style={compatibilityScore(application.evaluation) !== null ? scoreBadgeStyle(application.evaluation.score) : undefined}>{compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</strong>
                 <p className="muted">{requiredCriteriaLabels[application.evaluation?.requiredCriteriaStatus] || requiredCriteriaLabels.Unavailable}</p></td>
               <td><span className={`badge incoming-status incoming-status-${application.status.toLowerCase()}${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status)}</span></td>
-              <td><Link className="button secondary-button" aria-label={`Başvuruyu incele: ${application.studentFullName} - ${application.title}`} to={`/sirket/basvurular/${application.id}`}>İncele<Icon name="arrow" /></Link></td>
-            </tr>)}</tbody>
+              <td><Link className="button secondary-button" aria-label={`Başvuruyu incele: ${application.studentFullName} - ${title}`} to={`/sirket/basvurular/${application.id}`}>İncele<Icon name="arrow" /></Link></td>
+            </tr>;
+            })}</tbody>
           </table>
         </div>
         <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={changePage} />

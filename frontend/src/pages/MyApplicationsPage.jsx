@@ -5,7 +5,6 @@ import { applicationStatusLabel, locationLabel, postingTitle, workArrangementLab
 import StatePanel from "../components/StatePanel.jsx";
 import Pagination from "../components/Pagination.jsx";
 import LoadingState from "../components/LoadingState.jsx";
-import { compatibilityScore } from "../components/compatibilityLabels.js";
 
 const statusFilters = [
   { value: '', label: 'Tümü' },
@@ -86,15 +85,14 @@ export default function MyApplicationsPage() {
             <h2><Link to={`/ogrenci/basvurular/${application.id}`}>{postingTitle(application)}</Link></h2>
           </header>
           <dl className="application-card-details">
-            <div className="application-card-wide"><dt>Konum ve çalışma biçimi</dt><dd>{locationLabel(application)} · {workArrangementLabel(application.workArrangement)}</dd></div>
+            <div><dt>Konum ve çalışma biçimi</dt><dd>{locationLabel(application)} · {workArrangementLabel(application.workArrangement)}</dd></div>
             <div><dt>Başvuru tarihi</dt><dd><time dateTime={application.appliedAt}>{new Date(application.appliedAt).toLocaleString('tr-TR')}</time></dd></div>
-            <div><dt>Başvuru anındaki uyumluluk</dt><dd className="application-card-score">{compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</dd></div>
-            <div className="application-card-wide"><dt>Kullanılan özgeçmiş</dt><dd>{application.resumeFileName}</dd></div>
-            {application.statusUpdatedAt && <div className="application-card-wide"><dt>Durum güncellemesi</dt><dd><time dateTime={application.statusUpdatedAt}>{new Date(application.statusUpdatedAt).toLocaleString('tr-TR')}</time></dd></div>}
+            <div><dt>Kullanılan özgeçmiş</dt><dd>{application.resumeFileName}</dd></div>
+            {application.statusUpdatedAt && <div><dt>Durum güncellemesi</dt><dd><time dateTime={application.statusUpdatedAt}>{new Date(application.statusUpdatedAt).toLocaleString('tr-TR')}</time></dd></div>}
           </dl>
           <div className="student-application-footer">
-            <Link className="button secondary-button" aria-label={`Başvuru ayrıntıları: ${application.title}`} to={`/ogrenci/basvurular/${application.id}`}>Başvuruyu görüntüle</Link>
             <span className="badge application-status-stamp" data-status={application.status}>{applicationStatusLabel(application.status)}</span>
+            <Link className="button secondary-button" aria-label={`Başvuru ayrıntıları: ${application.title}`} to={`/ogrenci/basvurular/${application.id}`}>Başvuruyu görüntüle</Link>
           </div>
         </article>)}</div>
         <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={changePage} /></>}

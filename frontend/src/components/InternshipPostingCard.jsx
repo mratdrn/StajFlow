@@ -16,7 +16,7 @@ export default function InternshipPostingCard({ posting, compatibilityScope }) {
         {compatibilityScope && <PostingCompatibilityBadge key={compatibilityScope} postingId={posting.id} />}
       </div>
       <h3><Link to={`/staj-ilanlari/${posting.id}`}>{title}</Link></h3>
-      {posting.shortDescription && <p className="posting-short-description">{posting.shortDescription}</p>}
+      <p className="posting-short-description">{posting.shortDescription}</p>
       <div className="card-meta">
         <span><Icon name="pin" />{locationLabel(posting)}</span>
         <span><Icon name="briefcase" />{workArrangementLabel(posting.workArrangement)}</span>

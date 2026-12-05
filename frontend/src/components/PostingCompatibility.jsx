@@ -20,7 +20,7 @@ export default function PostingCompatibility({ postingId, resumeId }) {
     </>}
   </section>;
 
-  return <CompatibilityResult result={result} compact>
+  return <CompatibilityResult result={result}>
     {(!result.resumeId || result.unavailableReason === 'AnalysisFailed' || result.unavailableReason === 'InsufficientData') &&
       <div className="compatibility-actions">
         <Link className="text-link" to="/ogrenci/ozgecmisler">Özgeçmişlerime git</Link>

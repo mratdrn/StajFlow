@@ -77,7 +77,7 @@ export default function ApplicationDetailPage() {
             <div><p className="company-name">{application.companyName}</p><h2>{postingTitle(application)}</h2></div>
             <span className="badge">{applicationStatusLabel(application.status)}</span>
           </header>
-          <CompatibilityResult result={application.evaluation} snapshot compact />
+          <CompatibilityResult result={application.evaluation} snapshot />
           <dl className="student-application-details">
             <div><dt>Başvuru zamanı</dt><dd>{new Date(application.appliedAt).toLocaleString('tr-TR')}</dd></div>
             <div><dt>Son durum güncellemesi</dt><dd>{application.statusUpdatedAt ? new Date(application.statusUpdatedAt).toLocaleString('tr-TR') : 'Henüz güncellenmedi'}</dd></div>

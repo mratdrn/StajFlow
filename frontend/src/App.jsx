@@ -9,6 +9,8 @@ import LoginPage from "./pages/LoginPage.jsx";
 import RegistrationPage from "./pages/RegistrationPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import CompanyPostingsPage from "./pages/CompanyPostingsPage.jsx";
+import CompanyArchivedPostingsPage from "./pages/CompanyArchivedPostingsPage.jsx";
+import CompanyDraftPostingsPage from "./pages/CompanyDraftPostingsPage.jsx";
 import CompanyPostingEditorPage from "./pages/CompanyPostingEditorPage.jsx";
 import ResumesPage from "./pages/ResumesPage.jsx";
 import ResumeViewerPage from "./pages/ResumeViewerPage.jsx";
@@ -69,8 +71,8 @@ export default function App() {
           <Route element={<ProtectedRoute role="Company" />}>
             <Route path="/sirket/profil" element={<ProfilePage role="Company" />} />
             <Route path="/sirket/ilanlar" element={<CompanyPostingsPage />} />
-            <Route path="/sirket/gecmis-ilanlar" element={<CompanyPostingsPage archived />} />
-            <Route path="/sirket/taslak-ilanlar" element={<CompanyPostingsPage drafts />} />
+            <Route path="/sirket/gecmis-ilanlar" element={<CompanyArchivedPostingsPage />} />
+            <Route path="/sirket/taslak-ilanlar" element={<CompanyDraftPostingsPage />} />
             <Route path="/sirket/ilanlar/yeni" element={<CompanyPostingEditorPage key="new" />} />
             <Route path="/sirket/ilanlar/:id/duzenle" element={<CompanyPostingEditorPage key="edit" />} />
             <Route path="/sirket/basvurular" element={<IncomingApplicationsPage />} />

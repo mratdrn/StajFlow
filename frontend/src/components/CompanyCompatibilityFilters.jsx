@@ -59,11 +59,11 @@ export default function CompanyCompatibilityFilters({ active, onApply, onClear }
       <SelectField name="sort" label="Sıralama" options={sortOptions} placeholder="En yeni başvuru" value={active.sort} />
       <div className="form-field">
         <label htmlFor="min-compatibility-score">En düşük puan</label>
-        <input id="min-compatibility-score" name="minScore" type="number" min="0" max="100" step="0.01" defaultValue={active.minScore} />
+        <input id="min-compatibility-score" name="minScore" type="number" min="0" max="100" step="10" defaultValue={active.minScore} />
       </div>
       <div className="form-field">
         <label htmlFor="max-compatibility-score">En yüksek puan</label>
-        <input id="max-compatibility-score" name="maxScore" type="number" min="0" max="100" step="0.01" defaultValue={active.maxScore} />
+        <input id="max-compatibility-score" name="maxScore" type="number" min="0" max="100" step="10" defaultValue={active.maxScore} />
       </div>
       <div className="compatibility-filter-submit">
         <button className="button primary-action" type="submit">Uygula</button>
