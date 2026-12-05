@@ -21,7 +21,7 @@ public class StudentApplicationsController(IStudentApplicationService service) :
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery, Range(1, int.MaxValue, ErrorMessage = "Sayfa numarası en az 1 olmalıdır.")] int? page,
-        [FromQuery, AllowedValues(null, "Submitted", "UnderReview", "Shortlisted", "Accepted", "Rejected", "Withdrawn",
+        [FromQuery, AllowedValues(null, "InEvaluation", "Submitted", "UnderReview", "Shortlisted", "Accepted", "Rejected", "Withdrawn",
             ErrorMessage = "Başvuru durumu geçersiz.")] string? status,
         CancellationToken cancellationToken)
     {
@@ -51,7 +51,7 @@ public class StudentApplicationsController(IStudentApplicationService service) :
         return result.Error switch
         {
             ApplicationWithdrawalError.NotFound => NotFound(),
-            ApplicationWithdrawalError.InvalidStatus => Conflict(new { message = "Yalnızca gönderilmiş veya incelenen başvurular geri çekilebilir." }),
+            ApplicationWithdrawalError.InvalidStatus => Conflict(new { message = "Yalnızca değerlendirmedeki başvurular geri çekilebilir." }),
             ApplicationWithdrawalError.VersionConflict => Conflict(new { message = "Başvuru durumu değişti. Durumu yenileyip tekrar deneyin." }),
             _ => NoContent()
         };

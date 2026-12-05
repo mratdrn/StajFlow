@@ -8,14 +8,16 @@ import Pagination from "../components/Pagination.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import Icon from "../components/Icon.jsx";
 import CompanyCompatibilityFilters, { compatibilityFilterKeys, readCompatibilityFilters } from "../components/CompanyCompatibilityFilters.jsx";
-import { compatibilityScore, requiredCriteriaLabels } from "../components/compatibilityLabels.js";
+import { compatibilityScore, requiredCriteriaLabels, scoreBadgeStyle } from "../components/compatibilityLabels.js";
 
-const statusFilters = ['', 'Submitted', 'UnderReview', 'Accepted', 'Rejected', 'Withdrawn'];
+const statusFilters = ['', 'InEvaluation', 'Accepted', 'Rejected'];
 
 export default function IncomingApplicationsPage() {
   const [parameters, setParameters] = useSearchParams();
   const postingId = parameters.get('internshipPostingId') || '';
-  const status = statusFilters.includes(parameters.get('status')) ? parameters.get('status') : '';
+  const requestedStatus = parameters.get('status');
+  const selectedStatus = ['Submitted', 'UnderReview'].includes(requestedStatus) ? 'InEvaluation' : requestedStatus;
+  const status = statusFilters.includes(selectedStatus) ? selectedStatus : '';
   const requestedPage = Number(parameters.get('page') || 1);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const filters = useMemo(() => readCompatibilityFilters(parameters), [parameters]);
@@ -50,6 +52,8 @@ export default function IncomingApplicationsPage() {
   function changeFilters(values) {
     const next = new URLSearchParams(parameters);
     next.delete('page');
+    next.delete('requiredCriteriaStatus');
+    next.delete('scoreStatus');
     for (const [name, value] of Object.entries(values)) {
       if (value) next.set(name, value);
       else next.delete(name);
@@ -64,7 +68,7 @@ export default function IncomingApplicationsPage() {
     document.getElementById('incoming-applications-heading')?.scrollIntoView({ block: 'start' });
   }
 
-  return <>
+  return <section className="incoming-applications-page">
     <div className="posting-management-heading"><div><p className="eyebrow">ŞİRKET HESABI</p><h1 className="page-title" id="incoming-applications-heading">Gelen başvurular</h1>
       <p className="muted">İlanlarınıza başvuran öğrencileri ve başvuruda kullandıkları CV'leri inceleyin.</p></div>
       <button className="button secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>Başvuruları yenile</button></div>
@@ -77,13 +81,14 @@ export default function IncomingApplicationsPage() {
         {statusFilters.map((value) => <button className="button secondary-button application-status-filter" key={value || 'All'}
           type="button" aria-pressed={status === value} onClick={() => {
             if (status !== value) changeFilters({ status: value });
-          }}>{value ? applicationStatusLabel(value, 'Company') : 'Tümü'}<span className="application-filter-count">{pagination.statusCounts ? pagination.statusCounts[value || 'All'] || 0 : '—'}</span></button>)}
+          }}>{value ? applicationStatusLabel(value) : 'Tümü'}<span className="application-filter-count">{pagination.statusCounts ? pagination.statusCounts[value || 'All'] || 0 : '—'}</span></button>)}
       </div>
       <CompanyCompatibilityFilters key={JSON.stringify(filters)} active={filters} onApply={changeFilters}
         onClear={() => changeFilters(Object.fromEntries(compatibilityFilterKeys.map((name) => [name, ''])))} />
     </div>
     {error ? <StatePanel title="Gelen başvurular yüklenemedi" isError onRetry={() => setAttempt((value) => value + 1)}>{error}</StatePanel> : !applications ? <LoadingState /> :
       !applications.length && (status || hasCompatibilityFilters) ? <StatePanel title="Filtrelere uyan başvuru yok">Daha fazla sonuç için filtreleri değiştirebilirsiniz.</StatePanel> : !applications.length ? <StatePanel title="Henüz başvuru yok">{postingId ? 'Seçtiğiniz ilana henüz başvuru gelmedi.' : 'Öğrenciler ilanlarınıza başvurduğunda burada görünecek.'}</StatePanel> : <>
+        <p className="incoming-table-hint">Tüm sütunları görmek için tabloyu yana kaydırabilirsiniz.</p>
         <div className="incoming-applications-table-wrapper" role="region" aria-label="Gelen başvurular tablosu" tabIndex={0}>
           <table className="incoming-applications-table">
             <caption className="sr-only">İlanlarınıza yapılan başvurular</caption>
@@ -93,14 +98,15 @@ export default function IncomingApplicationsPage() {
                 <p className="muted">{[application.university, application.department].filter(Boolean).join(' · ') || 'Eğitim bilgisi belirtilmemiş'}</p></td>
               <td>{application.title}</td>
               <td><time dateTime={application.appliedAt}>{new Date(application.appliedAt).toLocaleDateString('tr-TR')}<span className="muted">{new Date(application.appliedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></time></td>
-              <td><strong>{compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</strong>
+              <td><strong className={`incoming-score${compatibilityScore(application.evaluation) === null ? ' incoming-score-unavailable' : ''}`}
+                style={compatibilityScore(application.evaluation) !== null ? scoreBadgeStyle(application.evaluation.score) : undefined}>{compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</strong>
                 <p className="muted">{requiredCriteriaLabels[application.evaluation?.requiredCriteriaStatus] || requiredCriteriaLabels.Unavailable}</p></td>
-              <td><span className={`badge${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status, 'Company')}</span></td>
+              <td><span className={`badge incoming-status incoming-status-${application.status.toLowerCase()}${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status)}</span></td>
               <td><Link className="button secondary-button" aria-label={`Başvuruyu incele: ${application.studentFullName} - ${application.title}`} to={`/sirket/basvurular/${application.id}`}>İncele<Icon name="arrow" /></Link></td>
             </tr>)}</tbody>
           </table>
         </div>
         <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={changePage} />
       </>}
-  </>;
+  </section>;
 }

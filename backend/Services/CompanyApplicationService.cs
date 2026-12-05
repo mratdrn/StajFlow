@@ -31,7 +31,10 @@ public class CompanyApplicationService(ApplicationDbContext context) : ICompanyA
             .Select(group => new { Status = group.Key, Count = group.Count() }).ToListAsync(cancellationToken);
         var statusCounts = counts.ToDictionary(group => group.Status.ToString(), group => group.Count);
         statusCounts["All"] = counts.Sum(group => group.Count);
-        if (status is not null)
+        statusCounts["InEvaluation"] = statusCounts.GetValueOrDefault("Submitted") + statusCounts.GetValueOrDefault("UnderReview");
+        if (status == "InEvaluation")
+            query = query.Where(application => application.Status == ApplicationStatus.Submitted || application.Status == ApplicationStatus.UnderReview);
+        else if (status is not null)
         {
             var selectedStatus = Enum.Parse<ApplicationStatus>(status);
             query = query.Where(application => application.Status == selectedStatus);
@@ -50,22 +53,10 @@ public class CompanyApplicationService(ApplicationDbContext context) : ICompanyA
 
     private static IQueryable<InternshipApplication> ApplyFilters(IQueryable<InternshipApplication> query, CompanyApplicationFilters filters)
     {
-        if (filters.ScoreStatus == "Calculated")
-            query = query.Where(application => application.Evaluation != null && application.Evaluation.Score.HasValue);
-        if (filters.ScoreStatus == "NotCalculated")
-            query = query.Where(application => application.Evaluation == null || !application.Evaluation.Score.HasValue);
         if (filters.MinScore is { } minimum)
             query = query.Where(application => application.Evaluation != null && application.Evaluation.Score >= minimum);
         if (filters.MaxScore is { } maximum)
             query = query.Where(application => application.Evaluation != null && application.Evaluation.Score <= maximum);
-        if (filters.RequiredCriteriaStatus is { } required)
-        {
-            var state = Enum.Parse<RequiredCriteriaStatus>(required);
-            query = state == RequiredCriteriaStatus.Unavailable
-                ? query.Where(application => application.Evaluation == null || application.Evaluation.RequiredCriteriaStatus == null ||
-                    application.Evaluation.RequiredCriteriaStatus == state)
-                : query.Where(application => application.Evaluation != null && application.Evaluation.RequiredCriteriaStatus == state);
-        }
         return query;
     }
 
@@ -75,12 +66,13 @@ public class CompanyApplicationService(ApplicationDbContext context) : ICompanyA
         {
             var ranked = query.OrderBy(application => application.Evaluation == null || !application.Evaluation.Score.HasValue);
             ranked = sort == "ScoreAsc"
-                ? ranked.ThenBy(application => application.Evaluation!.Score)
-                : ranked.ThenByDescending(application => application.Evaluation!.Score);
+                ? ranked.ThenBy(application => application.Evaluation == null ? null : application.Evaluation.Score)
+                : ranked.ThenByDescending(application => application.Evaluation == null ? null : application.Evaluation.Score);
             return ranked.ThenByDescending(application => application.AppliedAt).ThenByDescending(application => application.Id)
                 .Select(DtoProjection);
         }
-        return query.OrderByDescending(application => application.AppliedAt).ThenByDescending(application => application.Id)
+        return query.OrderBy(application => application.Evaluation == null || !application.Evaluation.Score.HasValue)
+            .ThenByDescending(application => application.AppliedAt).ThenByDescending(application => application.Id)
             .Select(DtoProjection);
     }
 

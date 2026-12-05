@@ -86,7 +86,7 @@ export default function ApplicationDetailPage() {
             <div><dt>İlanın güncel durumu</dt><dd>{application.postingStatus !== 'Closed' && application.applicationDeadline && new Date(application.applicationDeadline) <= new Date() ? 'Süresi doldu' : postingStatusLabel(application.postingStatus)}</dd></div>
             <div className="student-application-cover-letter"><dt>Ön yazı</dt><dd>{application.coverLetter || 'Eklenmedi'}</dd></div>
           </dl>
-          <div className="profile-form-actions"><button className="button secondary-button" type="button" disabled={isWithdrawing} onClick={() => setAttempt((value) => value + 1)}>Durumu yenile</button>
+          <div className="profile-form-actions">
             <Link className="button" to={`/ogrenci/basvurular/${application.id}/ilan`}>İlanı görüntüle</Link>
             {application.status === 'Withdrawn' && application.postingStatus === 'Published' &&
               (!application.applicationDeadline || new Date(application.applicationDeadline) > new Date()) &&

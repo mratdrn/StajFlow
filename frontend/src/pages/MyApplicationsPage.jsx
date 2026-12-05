@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { getMyApplications } from "../services/applicationService.js";
-import { applicationStatusLabel, locationLabel, workArrangementLabel } from "../components/formatters.js";
+import { applicationStatusLabel, locationLabel, postingTitle, workArrangementLabel } from "../components/formatters.js";
 import StatePanel from "../components/StatePanel.jsx";
 import Pagination from "../components/Pagination.jsx";
 import LoadingState from "../components/LoadingState.jsx";
@@ -9,8 +9,7 @@ import { compatibilityScore } from "../components/compatibilityLabels.js";
 
 const statusFilters = [
   { value: '', label: 'Tümü' },
-  { value: 'Submitted', label: 'Gönderildi' },
-  { value: 'UnderReview', label: 'İnceleniyor' },
+  { value: 'InEvaluation', label: 'Değerlendirmede' },
   { value: 'Accepted', label: 'Kabul edildi' },
   { value: 'Rejected', label: 'Reddedildi' },
   { value: 'Withdrawn', label: 'Geri çekildi' },
@@ -19,7 +18,9 @@ const statusFilters = [
 export default function MyApplicationsPage() {
   const location = useLocation();
   const [parameters, setParameters] = useSearchParams();
-  const status = statusFilters.some((filter) => filter.value === parameters.get('status')) ? parameters.get('status') : '';
+  const requestedStatus = parameters.get('status');
+  const selectedStatus = ['Submitted', 'UnderReview'].includes(requestedStatus) ? 'InEvaluation' : requestedStatus;
+  const status = statusFilters.some((filter) => filter.value === selectedStatus) ? selectedStatus : '';
   const requestedPage = Number(parameters.get('page') || 1);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0 });
@@ -70,9 +71,9 @@ export default function MyApplicationsPage() {
       <p className="muted">Gönderdiğiniz başvuruları ve güncel durumlarını takip edin.</p></div>
       <div className="profile-form-actions"><button className="button secondary-button" type="button" onClick={() => setAttempt((value) => value + 1)}>Durumları yenile</button><Link className="button primary-action" to="/staj-ilanlari">İlanları incele</Link></div></div>
     {location.state?.success && <p className="success-notice" role="status">{location.state.success}</p>}
-    <div className="application-status-filters" role="group" aria-label="Başvuru durumuna göre filtrele">
+    <div className="application-status-filters student-application-status-filters" role="group" aria-label="Başvuru durumuna göre filtrele">
       {statusFilters.map((filter) => <button className="button secondary-button application-status-filter" key={filter.value || 'All'}
-        type="button" aria-pressed={status === filter.value} onClick={() => {
+        type="button" data-status={filter.value || 'All'} aria-pressed={status === filter.value} onClick={() => {
           if (status !== filter.value) setParameters(filter.value ? { status: filter.value } : {});
         }}>{filter.label}<span className="application-filter-count">{pagination.statusCounts ? pagination.statusCounts[filter.value || 'All'] || 0 : '—'}</span></button>)}
     </div>
@@ -80,14 +81,21 @@ export default function MyApplicationsPage() {
     {error && applications === null ? <StatePanel title="Başvurularınız yüklenemedi" isError onRetry={() => setAttempt((value) => value + 1)}>{error}</StatePanel> :
       !applications ? <LoadingState /> : !applications.length && status ? <StatePanel title="Bu durumda başvurunuz yok">Diğer durumları veya Tümü filtresini seçerek başvurularınızı inceleyebilirsiniz.</StatePanel> : !applications.length ? <StatePanel title="Henüz başvurunuz yok">Bir staj ilanını açıp özgeçmişinizi seçerek ilk başvurunuzu yapabilirsiniz.</StatePanel> :
         <><div className="company-posting-list student-application-list">{applications.map((application) => <article className="company-posting-card application-card" key={application.id}>
-          <span className={`badge${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status)}</span>
-          <h2><Link to={`/ogrenci/basvurular/${application.id}`}>{application.title}</Link></h2>
-          <p>{application.companyName}</p><p className="muted">{locationLabel(application)} · {workArrangementLabel(application.workArrangement)}</p>
-          <p className="muted">Başvuru: {new Date(application.appliedAt).toLocaleString('tr-TR')}</p>
-          <p className="muted">Özgeçmiş: {application.resumeFileName}</p>
-          <p className="muted">Başvuru anındaki uyumluluk: {compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</p>
-          {application.statusUpdatedAt && <p className="muted">Durum güncellemesi: {new Date(application.statusUpdatedAt).toLocaleString('tr-TR')}</p>}
-          <Link className="button secondary-button" aria-label={`Başvuru ayrıntıları: ${application.title}`} to={`/ogrenci/basvurular/${application.id}`}>Başvuruyu görüntüle</Link>
+          <header className="application-card-heading">
+            <p>{application.companyName}</p>
+            <h2><Link to={`/ogrenci/basvurular/${application.id}`}>{postingTitle(application)}</Link></h2>
+          </header>
+          <dl className="application-card-details">
+            <div className="application-card-wide"><dt>Konum ve çalışma biçimi</dt><dd>{locationLabel(application)} · {workArrangementLabel(application.workArrangement)}</dd></div>
+            <div><dt>Başvuru tarihi</dt><dd><time dateTime={application.appliedAt}>{new Date(application.appliedAt).toLocaleString('tr-TR')}</time></dd></div>
+            <div><dt>Başvuru anındaki uyumluluk</dt><dd className="application-card-score">{compatibilityScore(application.evaluation) ?? 'Hesaplanamadı'}</dd></div>
+            <div className="application-card-wide"><dt>Kullanılan özgeçmiş</dt><dd>{application.resumeFileName}</dd></div>
+            {application.statusUpdatedAt && <div className="application-card-wide"><dt>Durum güncellemesi</dt><dd><time dateTime={application.statusUpdatedAt}>{new Date(application.statusUpdatedAt).toLocaleString('tr-TR')}</time></dd></div>}
+          </dl>
+          <div className="student-application-footer">
+            <Link className="button secondary-button" aria-label={`Başvuru ayrıntıları: ${application.title}`} to={`/ogrenci/basvurular/${application.id}`}>Başvuruyu görüntüle</Link>
+            <span className="badge application-status-stamp" data-status={application.status}>{applicationStatusLabel(application.status)}</span>
+          </div>
         </article>)}</div>
         <Pagination page={pagination.page} totalPages={pagination.totalPages} onPageChange={changePage} /></>}
   </>;

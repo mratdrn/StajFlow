@@ -57,7 +57,7 @@ export default function CompanyApplicationDetailPage() {
     {error ? error.status === 404 ? <StatePanel title="Başvuru bulunamadı">Bu başvuru mevcut değil veya şirketinize ait bir ilana yapılmamış.</StatePanel> :
       <StatePanel title="Başvuru yüklenemedi" isError onRetry={() => setAttempt((value) => value + 1)}>{error.message}</StatePanel> : !application ? <LoadingState /> : <>
         <article className="profile-card">
-          <span className={`badge${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status, 'Company')}</span>
+          <span className={`badge${application.status === 'Accepted' ? ' badge-accepted' : ''}`}>{applicationStatusLabel(application.status)}</span>
           <h2>{application.studentFullName}</h2><p className="muted">{application.title}</p>
           <CompatibilityResult result={application.evaluation} snapshot />
           <dl className="company-application-details">
@@ -78,7 +78,7 @@ export default function CompanyApplicationDetailPage() {
               <div className="form-field"><label htmlFor="application-status">Yeni başvuru durumu</label>
                 <select id="application-status" value={newStatus} onChange={(event) => { setNewStatus(event.target.value); event.target.setCustomValidity(''); }} required disabled={isSaving || hasConflict}
                   onInvalid={(event) => event.currentTarget.setCustomValidity('Yeni başvuru durumunu seçin.')}>
-                  <option value="" disabled>Durum seçin</option>{statuses.map((status) => <option key={status} value={status}>{applicationStatusLabel(status, 'Company')}</option>)}
+                  <option value="" disabled>Durum seçin</option>{statuses.map((status) => <option key={status} value={status}>{applicationStatusLabel(status)}</option>)}
                 </select></div>
               {registrationError && <p className="form-alert" role="alert">{registrationError}</p>}
               <div className="profile-form-actions"><button className="button" type="submit" disabled={isSaving || hasConflict || !newStatus || newStatus === application.status}>{isSaving ? 'Kaydediliyor…' : 'Durumu kaydet'}</button>

@@ -42,8 +42,8 @@ export default function AuthNavigation() {
         </>
       ) : (
         <>
-          <NavLink className="nav-link" to="/giris">Giriş yap</NavLink>
-          <NavLink className="nav-button primary-action" to="/kayit/ogrenci">Hesap oluştur</NavLink>
+          <NavLink className="nav-link" to="/giris">Giriş Yap</NavLink>
+          <NavLink className="nav-button primary-action" to="/kayit/ogrenci">Hesap Oluştur</NavLink>
         </>
       )}
     </nav>

@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { requiredCriteriaLabels } from "./compatibilityLabels.js";
 
 const sortOptions = {
   ScoreDesc: 'Puan: yüksekten düşüğe',
   ScoreAsc: 'Puan: düşükten yükseğe',
 };
-const scoreOptions = { Calculated: 'Hesaplananlar', NotCalculated: 'Hesaplanamayanlar' };
-export const compatibilityFilterKeys = ['sort', 'scoreStatus', 'requiredCriteriaStatus', 'minScore', 'maxScore'];
+export const compatibilityFilterKeys = ['sort', 'minScore', 'maxScore'];
 
 export function readCompatibilityFilters(parameters) {
   function readOption(name, options) {
@@ -22,8 +20,6 @@ export function readCompatibilityFilters(parameters) {
   const isRangeValid = !(minScore && maxScore && Number(minScore) > Number(maxScore));
   return {
     sort: readOption('sort', sortOptions),
-    scoreStatus: readOption('scoreStatus', scoreOptions),
-    requiredCriteriaStatus: readOption('requiredCriteriaStatus', requiredCriteriaLabels),
     minScore: isRangeValid ? minScore : '',
     maxScore: isRangeValid ? maxScore : '',
   };
@@ -61,9 +57,6 @@ export default function CompanyCompatibilityFilters({ active, onApply, onClear }
   return <form className="compatibility-filter-form" aria-label="Uyumluluk filtreleri" onSubmit={apply}>
     <div className="compatibility-filter-fields">
       <SelectField name="sort" label="Sıralama" options={sortOptions} placeholder="En yeni başvuru" value={active.sort} />
-      <SelectField name="scoreStatus" label="Uyumluluk puanı" options={scoreOptions} placeholder="Tüm puan durumları" value={active.scoreStatus} />
-      <SelectField name="requiredCriteriaStatus" label="Zorunlu kriter durumu" options={requiredCriteriaLabels}
-        placeholder="Tüm kriter durumları" value={active.requiredCriteriaStatus} />
       <div className="form-field">
         <label htmlFor="min-compatibility-score">En düşük puan</label>
         <input id="min-compatibility-score" name="minScore" type="number" min="0" max="100" step="0.01" defaultValue={active.minScore} />
@@ -72,11 +65,15 @@ export default function CompanyCompatibilityFilters({ active, onApply, onClear }
         <label htmlFor="max-compatibility-score">En yüksek puan</label>
         <input id="max-compatibility-score" name="maxScore" type="number" min="0" max="100" step="0.01" defaultValue={active.maxScore} />
       </div>
+      <div className="compatibility-filter-submit">
+        <button className="button primary-action" type="submit">Uygula</button>
+        <button className="button secondary-button" type="button" onClick={(event) => {
+          setError('');
+          for (const name of compatibilityFilterKeys) event.currentTarget.form.elements.namedItem(name).value = '';
+          onClear();
+        }}>Temizle</button>
+      </div>
     </div>
     {error && <p className="form-alert" role="alert">{error}</p>}
-    <div className="compatibility-actions">
-      <button className="button secondary-button" type="submit">Uyumluluk filtrelerini uygula</button>
-      {Object.values(active).some(Boolean) && <button className="button secondary-button" type="button" onClick={onClear}>Uyumluluk filtrelerini temizle</button>}
-    </div>
   </form>;
 }

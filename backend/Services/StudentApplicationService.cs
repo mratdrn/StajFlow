@@ -35,7 +35,10 @@ public class StudentApplicationService(ApplicationDbContext context, Compatibili
             .Select(group => new { Status = group.Key, Count = group.Count() }).ToListAsync(cancellationToken);
         var statusCounts = counts.ToDictionary(group => group.Status.ToString(), group => group.Count);
         statusCounts["All"] = counts.Sum(group => group.Count);
-        if (status is not null)
+        statusCounts["InEvaluation"] = statusCounts.GetValueOrDefault("Submitted") + statusCounts.GetValueOrDefault("UnderReview");
+        if (status == "InEvaluation")
+            query = query.Where(application => application.Status == ApplicationStatus.Submitted || application.Status == ApplicationStatus.UnderReview);
+        else if (status is not null)
         {
             var selectedStatus = Enum.Parse<ApplicationStatus>(status);
             query = query.Where(application => application.Status == selectedStatus);

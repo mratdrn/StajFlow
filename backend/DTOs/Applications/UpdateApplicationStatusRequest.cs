@@ -7,7 +7,7 @@ namespace StajFlow.Api.DTOs.Applications;
 public class UpdateApplicationStatusRequest : IValidatableObject
 {
     [Required(ErrorMessage = "Başvuru durumunu seçin.")]
-    [AllowedValues("UnderReview", "Accepted", "Rejected", ErrorMessage = "İnceleniyor, Kabul edildi veya Reddedildi seçin.")]
+    [AllowedValues("UnderReview", "Accepted", "Rejected", ErrorMessage = "Değerlendirmede, Kabul edildi veya Reddedildi seçin.")]
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty;
 

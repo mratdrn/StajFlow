@@ -7,7 +7,7 @@ export function getIncomingApplications(postingId, signal, page, status = '', fi
   if (postingId) query.set('internshipPostingId', postingId);
   if (page !== undefined) query.set('page', page);
   if (status) query.set('status', status);
-  for (const name of ['sort', 'scoreStatus', 'minScore', 'maxScore', 'requiredCriteriaStatus']) {
+  for (const name of ['sort', 'minScore', 'maxScore']) {
     if (filters[name] !== undefined && filters[name] !== '') query.set(name, filters[name]);
   }
   return apiRequest(`${path}${query.size ? `?${query}` : ''}`, { signal });

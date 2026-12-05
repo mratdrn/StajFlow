@@ -15,7 +15,7 @@ export default function LoginPage() {
   const safeTarget = typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !target.includes('\\') ? target : null;
   function postLoginPath(role) {
     if (!safeTarget || (safeTarget.startsWith('/ogrenci/') && role !== 'Student') ||
-        (safeTarget.startsWith('/sirket/') && role !== 'Company')) return profilePath(role);
+        (safeTarget.startsWith('/sirket/') && role !== 'Company')) return role === 'Student' ? '/staj-ilanlari' : profilePath(role);
     return safeTarget;
   }
   useEffect(() => { document.title = 'Giriş yap | StajFlow'; }, []);

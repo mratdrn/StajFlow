@@ -38,9 +38,8 @@ export function postingStatusLabel(status) {
   return { Draft: 'Taslak', Published: 'Yayında', Closed: 'Kapalı' }[status] || 'Bilinmeyen durum';
 }
 
-export function applicationStatusLabel(status, role = 'Student') {
-  if (status === 'Submitted' && role === 'Company') return 'Bekliyor';
-  return { Submitted: 'Gönderildi', UnderReview: 'İnceleniyor', Shortlisted: 'Kısa listeye alındı',
+export function applicationStatusLabel(status) {
+  return { InEvaluation: 'Değerlendirmede', Submitted: 'Değerlendirmede', UnderReview: 'Değerlendirmede', Shortlisted: 'Kısa listeye alındı',
     Accepted: 'Kabul edildi', Rejected: 'Reddedildi', Withdrawn: 'Geri çekildi' }[status] || 'Bilinmeyen durum';
 }
 
