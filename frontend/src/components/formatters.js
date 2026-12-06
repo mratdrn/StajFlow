@@ -39,7 +39,7 @@ export function postingStatusLabel(status) {
 }
 
 export function applicationStatusLabel(status) {
-  return { InEvaluation: 'Değerlendirmede', Submitted: 'Değerlendirmede', UnderReview: 'Değerlendirmede', Shortlisted: 'Kısa listeye alındı',
+  return { InEvaluation: 'Değerlendirmede', Submitted: 'Değerlendirmede', UnderReview: 'Değerlendirmede',
     Accepted: 'Kabul edildi', Rejected: 'Reddedildi', Withdrawn: 'Geri çekildi' }[status] || 'Bilinmeyen durum';
 }
 

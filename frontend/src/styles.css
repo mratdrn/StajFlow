@@ -321,10 +321,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .posting-form-section > h2 { margin-bottom: 22px; font-size: 23px; }
 .posting-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
 .disabled-link { opacity: .6; pointer-events: none; }
-.posting-search-form { display: grid; grid-template-columns: 2fr 1.2fr 1fr auto; gap: 16px; align-items: end; padding: 24px; margin-bottom: 34px; }
+.posting-search-form { display: grid; grid-template-columns: minmax(0, 350fr) minmax(0, 230fr) minmax(0, 220fr) auto; gap: 16px; column-gap: calc(47px / 3); align-items: end; padding: 24px; margin-bottom: 34px; }
 .posting-search-form .form-field { margin: 0; min-width: 0; }
 .search-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .search-actions .button { margin: 0; }
+.search-actions .primary-action { width: 108px; flex-shrink: 0; }
+.search-actions .secondary-button { width: 107px; flex-shrink: 0; }
 .resumes-heading .page-title { margin-bottom: 12px; }
 .resume-upload { padding: 24px; margin-block: 24px 32px; }
 .resume-upload h2 { margin-bottom: 16px; font-size: 20px; }

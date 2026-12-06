@@ -21,7 +21,7 @@ public class CompanyApplicationsController(ICompanyApplicationService service, I
     public async Task<IActionResult> List(
         [FromQuery(Name = "internshipPostingId"), Range(1, int.MaxValue, ErrorMessage = "Geçerli bir ilan seçin.")] int? postingId,
         [FromQuery, Range(1, int.MaxValue, ErrorMessage = "Sayfa numarası en az 1 olmalıdır.")] int? page,
-        [FromQuery, AllowedValues(null, "InEvaluation", "Submitted", "UnderReview", "Shortlisted", "Accepted", "Rejected", "Withdrawn",
+        [FromQuery, AllowedValues(null, "InEvaluation", "Submitted", "UnderReview", "Accepted", "Rejected", "Withdrawn",
             ErrorMessage = "Başvuru durumu geçersiz.")] string? status,
         [FromQuery] CompanyApplicationFilters filters,
         CancellationToken cancellationToken)

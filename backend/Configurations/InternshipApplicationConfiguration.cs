@@ -10,7 +10,7 @@ public class InternshipApplicationConfiguration : IEntityTypeConfiguration<Inter
     {
         builder.ToTable("Applications", table =>
         {
-            table.HasCheckConstraint("CK_Applications_Status", "[Status] IN ('Submitted','UnderReview','Shortlisted','Accepted','Rejected','Withdrawn')");
+            table.HasCheckConstraint("CK_Applications_Status", "[Status] IN ('Submitted','UnderReview','Accepted','Rejected','Withdrawn')");
             table.HasCheckConstraint("CK_Applications_StatusUpdatedAt", "[StatusUpdatedAt] IS NULL OR [StatusUpdatedAt] >= [AppliedAt]");
         });
         builder.HasKey(record => record.Id);

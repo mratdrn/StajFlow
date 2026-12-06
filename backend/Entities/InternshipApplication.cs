@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace StajFlow.Api.Entities;
 
-public enum ApplicationStatus { Submitted, UnderReview, Shortlisted, Accepted, Rejected, Withdrawn }
+public enum ApplicationStatus { Submitted, UnderReview, Accepted = 3, Rejected, Withdrawn }
 
 [Table("Applications")]
 public class InternshipApplication

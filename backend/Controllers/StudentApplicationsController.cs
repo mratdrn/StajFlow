@@ -21,7 +21,7 @@ public class StudentApplicationsController(IStudentApplicationService service) :
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery, Range(1, int.MaxValue, ErrorMessage = "Sayfa numarası en az 1 olmalıdır.")] int? page,
-        [FromQuery, AllowedValues(null, "InEvaluation", "Submitted", "UnderReview", "Shortlisted", "Accepted", "Rejected", "Withdrawn",
+        [FromQuery, AllowedValues(null, "InEvaluation", "Submitted", "UnderReview", "Accepted", "Rejected", "Withdrawn",
             ErrorMessage = "Başvuru durumu geçersiz.")] string? status,
         CancellationToken cancellationToken)
     {
