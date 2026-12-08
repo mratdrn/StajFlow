@@ -19,9 +19,6 @@ public enum CriterionCategory { TechnicalSkill, Project, Experience, Education }
 [JsonConverter(typeof(JsonStringEnumConverter<EvidenceStatus>))]
 public enum EvidenceStatus { EvidenceFound, DeclarationOnly, NoEvidence }
 
-[JsonConverter(typeof(JsonStringEnumConverter<ExperienceType>))]
-public enum ExperienceType { Unspecified, Work, Internship }
-
 [JsonConverter(typeof(JsonStringEnumConverter<EvaluationStatus>))]
 public enum EvaluationStatus { Calculated, NotCalculated }
 
