@@ -6,6 +6,8 @@
 
 StajFlow is an internship application platform where students find opportunities and see how well their CV matches a posting before applying. Companies publish postings and evaluate candidates. Students track application outcomes on the same platform.
 
+**[Live Demo](https://muratdurna-001-site1.jtempurl.com/)** · Available until February 6, 2027.
+
 ![Student internship listings with search filters and personalized compatibility scores](docs/screenshot/internship-listings.png)
 
 ## Student Experience
@@ -204,6 +206,8 @@ StajFlow is a graduation project developed for academic purposes. The postings i
 # StajFlow
 
 StajFlow, öğrencilerin staj ilanlarını bulup başvurmadan önce CV’lerinin ilanla ne kadar örtüştüğünü görebildiği bir staj başvuru platformudur. Şirketler ilan yayımlar ve adayları değerlendirir. Öğrenciler başvurularının sonucunu aynı platformdan takip eder.
+
+**[Canlı Demo](https://muratdurna-001-site1.jtempurl.com/)** · 6 Şubat 2027’ye kadar erişilebilir.
 
 ![Öğrenci ilan listesinde arama filtreleri ve ilanlara özel uyumluluk puanları](docs/screenshot/internship-listings.png)
 
